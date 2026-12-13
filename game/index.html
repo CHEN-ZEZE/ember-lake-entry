@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ember Lake — Fishing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <header id="hud">
+    <div class="hud-left">
+      <span class="logo">🎣 Ember Lake</span>
+      <span class="pill" id="hud-coins">🪙 0</span>
+      <span class="pill" id="hud-level">Lv 1</span>
+      <span class="pill" id="hud-xp"><span id="xp-bar"></span><span id="xp-text">0 XP</span></span>
+    </div>
+    <div class="hud-right">
+      <span class="pill" id="hud-clock">☀️ Day 1 · 08:00</span>
+      <span class="pill" id="hud-energy">⚡ 100</span>
+      <span class="pill" id="hud-score">Score 0</span>
+      <span class="pill streak hidden" id="hud-streak"></span>
+      <button class="pill cooler-btn" id="btn-cooler" title="Sell cooler">🧺 0/5</button>
+      <button class="icon-btn" id="btn-quests" title="Quests">📜</button>
+      <button class="icon-btn" id="btn-travel" title="Travel">🗺️</button>
+      <button class="icon-btn" id="btn-music" title="Music on/off">🎵</button>
+      <button class="icon-btn" id="btn-shop" title="Shop">🛒</button>
+      <button class="icon-btn" id="btn-collection" title="Collection">📖</button>
+      <button class="icon-btn" id="btn-help" title="How to play">?</button>
+      <button class="icon-btn" id="btn-sound" title="Sound on/off">🔊</button>
+      <button class="icon-btn" id="btn-pause" title="Pause">⏸</button>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden"></div>
+  <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+  <div id="objective"></div>
+  <aside id="quest-tracker"></aside>
+  <div id="prompt"></div>
+
+  <div id="meters" class="hidden">
+    <div id="power-wrap" class="meter-wrap hidden">
+      <label>CAST POWER</label>
+      <div class="meter"><div id="power-fill"></div><div class="sweet" style="left:68%;width:16%"></div></div>
+    </div>
+  </div>
+
+  <button id="action-btn">Hold to cast</button>
+
+  <section id="catch-card" class="overlay hidden">
+    <div class="card">
+      <div id="catch-rarity">COMMON</div>
+      <canvas id="catch-fish" width="360" height="180"></canvas>
+      <h2 id="catch-name">Bluegill</h2>
+      <p id="catch-desc"></p>
+      <div class="catch-stats">
+        <div><span>Weight</span><strong id="catch-weight">0.0 kg</strong></div>
+        <div><span>Points</span><strong id="catch-points">0</strong></div>
+        <div><span>Coins</span><strong id="catch-coins">+0</strong></div>
+      </div>
+      <p id="catch-new" class="new-badge hidden">★ New species for your collection! ★</p>
+      <p id="catch-record" class="record-badge hidden"></p>
+      <p id="catch-cooler" class="panel-sub"></p>
+      <button class="big-btn" id="catch-ok">Keep fishing</button>
+    </div>
+  </section>
+
+  <section id="quests" class="overlay hidden">
+    <div class="panel">
+      <h2>📜 Quest Board</h2>
+      <p class="panel-sub" id="quests-sub"></p>
+      <div id="quest-list"></div>
+      <button class="big-btn" data-close="quests">Back to the lake</button>
+    </div>
+  </section>
+
+  <section id="shop" class="overlay hidden">
+    <div class="panel">
+      <h2>🛒 Tackle Shop</h2>
+      <p class="panel-sub">Coins: <strong id="shop-coins">0</strong> · Upgrades apply immediately and are saved.</p>
+      <div id="shop-items"></div>
+      <button class="big-btn" data-close="shop">Back to the lake</button>
+    </div>
+  </section>
+
+  <section id="collection" class="overlay hidden">
+    <div class="panel">
+      <h2>📖 Collection Log</h2>
+      <p class="panel-sub" id="collection-sub"></p>
+      <div id="collection-grid"></div>
+      <button class="big-btn" data-close="collection">Back to the lake</button>
+    </div>
+  </section>
+
+  <section id="help" class="overlay hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <ol class="help-list">
+        <li><strong>Cast:</strong> hold the button (or <kbd>Space</kbd>), release in the green sweet spot. Farther casts dive faster.</li>
+        <li><strong>Dive:</strong> the camera follows your lure underwater. Steer with <strong>mouse / touch drag / A·D</strong>. Hold to sink fast, <kbd>W</kbd> to hover. <strong>Deeper water holds rarer fish</strong> — Shallows → Kelp Forest → The Deep → The Abyss. Dodge fish you don't want: touching one may hook it. Your <strong>Line</strong> upgrade sets max depth.</li>
+        <li><strong>Hook:</strong> curious fish approach and bite, or press <kbd>E</kbd> / the Hook button when a fish is close. Reel up empty if nothing's worth it.</li>
+        <li><strong>Reel:</strong> a vertical track appears. <strong>Hold to raise the green bar, release to let it fall.</strong> Keep the fish inside the green to fill the catch meter; outside, it drains. Never let it leave for a <strong>PERFECT</strong> catch — Silver/Gold quality, worth more.</li>
+        <li><strong>Quests &amp; events:</strong> finish 📜 quests and the daily bounty for bonus coins. Golden fish (×5), combo streaks (up to ×5) and golden hour all multiply your catch value.</li>
+        <li><strong>Sell &amp; upgrade:</strong> fish go in your <strong>cooler</strong>. Sell at the dock (🧺 button), then buy Line (depth), Rod (bigger green bar), Lure (attraction), Bait (bite speed) and Cooler (capacity). Complete the 25-species collection!</li>
+      </ol>
+      <p class="panel-sub">Keys: <kbd>Space</kbd> cast / sink / raise bar · <kbd>A</kbd><kbd>D</kbd> steer · <kbd>W</kbd> hover · <kbd>E</kbd> hook · <kbd>C</kbd> collection · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+      <button class="big-btn" data-close="help">Got it</button>
+      <button class="ghost-btn" id="btn-reset">Reset save</button>
+    </div>
+  </section>
+
+  <section id="pause" class="overlay hidden">
+    <div class="panel small">
+      <h2>Paused</h2>
+      <button class="big-btn" id="btn-resume">Resume</button>
+      <button class="ghost-btn" id="btn-restart-day">Sleep → next day</button>
+    </div>
+  </section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
